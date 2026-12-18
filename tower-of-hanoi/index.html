@@ -36,13 +36,13 @@
   <!-- SUMMARY MODAL (Timeout) -->
   <div id="modal-summary" class="modal-overlay">
     <div class="modal timeout">
-      <h2>⏱ TIME'S UP!</h2>
+      <h2>&#9201; TIME'S UP!</h2>
       <p>The 20-minute challenge has ended. Here's your performance summary:</p>
       <div class="modal-stats">
         <div class="modal-stat"><div class="val" id="s-puzzles">-</div><div class="lbl">Puzzles Completed</div></div>
+        <div class="modal-stat"><div class="val" id="s-difficulties">-</div><div class="lbl">Difficulty Levels Cleared</div></div>
         <div class="modal-stat"><div class="val" id="s-moves">-</div><div class="lbl">Total Moves</div></div>
         <div class="modal-stat"><div class="val" id="s-hints">-</div><div class="lbl">Hints Used</div></div>
-        <div class="modal-stat"><div class="val" id="s-time">20:00</div><div class="lbl">Time Elapsed</div></div>
       </div>
       <p style="color:var(--accent);font-size:0.9rem">Refresh the page to start a new 20-minute challenge!</p>
     </div>
@@ -141,9 +141,10 @@
         <h3>📚 Step-by-Step Learning Mode</h3>
 
         <div class="learn-controls">
-          <button class="btn-learn-ctrl" onclick="learnPrev()">⏮ Previous</button>
-          <button class="btn-learn-ctrl" onclick="learnNext()">Next ⏭</button>
-          <button id="btn-autoplay" class="btn-learn-ctrl" onclick="learnAutoplay()">▶ Autoplay</button>
+          <button class="btn-learn-ctrl" onclick="learnPrev()">&#9198; Previous</button>
+          <button class="btn-learn-ctrl" onclick="learnNext()">Next &#9197;</button>
+          <button id="btn-autoplay" class="btn-learn-ctrl" onclick="learnAutoplay()">&#9654; Autoplay</button>
+          <button id="btn-pause" class="btn-learn-ctrl" onclick="learnPause()">&#9646;&#9646; Pause</button>
         </div>
 
         <div id="learn-dots" class="learn-progress"></div>

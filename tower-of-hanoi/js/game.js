@@ -81,6 +81,7 @@ const GameState = {
   globalTimerStarted: false,
   warn5Triggered: false,
   warn1Triggered: false,
+  difficultiesCleared: [],
 
   // Learning mode
   learnMode: false,
@@ -309,6 +310,9 @@ function checkWin() {
   const target = GameState.pegs.C;
   if (target.size() === GameState.numDisks) {
     GameState.puzzlesCompleted++;
+    if (!GameState.difficultiesCleared.includes(GameState.numDisks)) {
+      GameState.difficultiesCleared.push(GameState.numDisks);
+    }
     GameState.gameStarted = false;
     setTimeout(() => showVictoryModal(), 300);
   }
@@ -486,23 +490,28 @@ function learnNext() {
 }
 
 function learnAutoplay() {
-  if (GameState.learnInterval) {
-    clearInterval(GameState.learnInterval);
-    GameState.learnInterval = null;
-    document.getElementById('btn-autoplay').textContent = '▶ Autoplay';
-    return;
-  }
-  document.getElementById('btn-autoplay').textContent = '⏸ Pause';
+  if (GameState.learnInterval) return; // already playing
+  document.getElementById('btn-autoplay').classList.add('active');
+  document.getElementById('btn-pause').classList.remove('active');
   GameState.learnInterval = setInterval(() => {
     if (GameState.learnStep >= GameState.learnMoves.length) {
       clearInterval(GameState.learnInterval);
       GameState.learnInterval = null;
-      document.getElementById('btn-autoplay').textContent = '▶ Autoplay';
+      document.getElementById('btn-autoplay').classList.remove('active');
       return;
     }
     GameState.learnStep++;
     updateLearnPanel();
   }, 1500);
+}
+
+function learnPause() {
+  if (GameState.learnInterval) {
+    clearInterval(GameState.learnInterval);
+    GameState.learnInterval = null;
+    document.getElementById('btn-autoplay').classList.remove('active');
+    document.getElementById('btn-pause').classList.add('active');
+  }
 }
 
 // ============================================
@@ -542,6 +551,10 @@ function showSummaryModal() {
   document.getElementById('s-moves').textContent = GameState.totalMoves;
   document.getElementById('s-hints').textContent = GameState.hints;
   document.getElementById('s-time').textContent = '20:00';
+  const cleared = GameState.difficultiesCleared.length > 0
+    ? GameState.difficultiesCleared.map(n => `${n} Disks`).join(', ')
+    : 'None';
+  document.getElementById('s-difficulties').textContent = cleared;
   document.getElementById('modal-summary').classList.add('active');
 }
 
