@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tower of Hanoi: The 20-Minute Challenge!</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- ALERT BANNER -->
+  <div id="alert-banner" class="alert-banner"></div>
+
+  <!-- TIMES UP OVERLAY -->
+  <div id="timesup-overlay" class="timesup-overlay">
+    <div class="timesup-text">TIME'S UP!</div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="modal-victory" class="modal-overlay">
+    <div class="modal victory">
+      <h2>🏆 PUZZLE SOLVED!</h2>
+      <p id="v-msg"></p>
+      <div class="modal-stats">
+        <div class="modal-stat"><div class="val" id="v-moves">-</div><div class="lbl">Your Moves</div></div>
+        <div class="modal-stat"><div class="val" id="v-optimal">-</div><div class="lbl">Optimal Moves</div></div>
+        <div class="modal-stat"><div class="val" id="v-efficiency">-</div><div class="lbl">Efficiency</div></div>
+        <div class="modal-stat"><div class="val" id="v-disks">-</div><div class="lbl">Disks</div></div>
+      </div>
+      <button class="btn btn-start" onclick="closeVictory()" style="font-size:1rem;padding:0.8rem 2rem">
+        ▶ Next Difficulty
+      </button>
+    </div>
+  </div>
+
+  <!-- SUMMARY MODAL (Timeout) -->
+  <div id="modal-summary" class="modal-overlay">
+    <div class="modal timeout">
+      <h2>⏱ TIME'S UP!</h2>
+      <p>The 20-minute challenge has ended. Here's your performance summary:</p>
+      <div class="modal-stats">
+        <div class="modal-stat"><div class="val" id="s-puzzles">-</div><div class="lbl">Puzzles Completed</div></div>
+        <div class="modal-stat"><div class="val" id="s-moves">-</div><div class="lbl">Total Moves</div></div>
+        <div class="modal-stat"><div class="val" id="s-hints">-</div><div class="lbl">Hints Used</div></div>
+        <div class="modal-stat"><div class="val" id="s-time">20:00</div><div class="lbl">Time Elapsed</div></div>
+      </div>
+      <p style="color:var(--accent);font-size:0.9rem">Refresh the page to start a new 20-minute challenge!</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Tower<span>Hanoi</span></div>
+
+    <div class="timer-box">
+      <div class="timer-label">⏱ Challenge Timer</div>
+      <div id="global-timer">20:00</div>
+    </div>
+
+    <div style="font-size:0.8rem;color:var(--gray);text-align:right">
+      <div>Data Structures &amp; Algorithms</div>
+      <div style="color:var(--accent)">Stack · LIFO · Recursion</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main-container">
+    <div class="game-section">
+
+      <!-- CONTROLS BAR -->
+      <div class="controls-bar">
+        <div class="difficulty-btns">
+          <button class="diff-btn active" data-disks="3" onclick="setDifficulty(3)">3 Disks<br><small>7 moves</small></button>
+          <button class="diff-btn" data-disks="4" onclick="setDifficulty(4)">4 Disks<br><small>15 moves</small></button>
+          <button class="diff-btn" data-disks="5" onclick="setDifficulty(5)">5 Disks<br><small>31 moves</small></button>
+        </div>
+        <div class="action-btns">
+          <button id="btn-start" class="btn btn-start" onclick="startGame()">▶ Start Challenge</button>
+          <button class="btn btn-hint" onclick="getHint()">💡 Hint</button>
+          <button class="btn btn-undo" onclick="undoMove()">↩ Undo</button>
+          <button class="btn btn-restart" onclick="restartPuzzle()">↺ Restart</button>
+          <button id="btn-learn" class="btn btn-learn" onclick="toggleLearnMode()">📚 Learn Mode</button>
+        </div>
+      </div>
+
+      <!-- STATS BAR -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-val" id="move-count">0</div>
+          <div class="stat-label">Moves Made</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="min-moves">7</div>
+          <div class="stat-label">Min Moves (2ⁿ-1)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="hints-used">0</div>
+          <div class="stat-label">Hints Used</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="puzzles-done">0</div>
+          <div class="stat-label">Puzzles Done</div>
+        </div>
+      </div>
+
+      <!-- GAME AREA -->
+      <div class="game-area">
+        <div id="error-msg" class="error-msg"></div>
+
+        <div class="pegs-container">
+          <!-- PEG A -->
+          <div class="peg-wrapper" id="peg-A" onclick="handlePegClick('A')">
+            <div class="peg-label">PEG A</div>
+            <div class="peg-sublabel">SOURCE</div>
+            <div class="peg-pole"></div>
+            <div class="disks-stack" id="disks-A"></div>
+          </div>
+
+          <!-- PEG B -->
+          <div class="peg-wrapper" id="peg-B" onclick="handlePegClick('B')">
+            <div class="peg-label">PEG B</div>
+            <div class="peg-sublabel">SPARE</div>
+            <div class="peg-pole"></div>
+            <div class="disks-stack" id="disks-B"></div>
+          </div>
+
+          <!-- PEG C -->
+          <div class="peg-wrapper" id="peg-C" onclick="handlePegClick('C')">
+            <div class="peg-label">PEG C</div>
+            <div class="peg-sublabel">TARGET</div>
+            <div class="peg-pole"></div>
+            <div class="disks-stack" id="disks-C"></div>
+          </div>
+        </div>
+
+        <div id="hint-msg" class="hint-msg"></div>
+      </div>
+
+      <!-- LEARNING MODE PANEL -->
+      <div id="learning-panel" class="learning-panel">
+        <h3>📚 Step-by-Step Learning Mode</h3>
+
+        <div class="learn-controls">
+          <button class="btn-learn-ctrl" onclick="learnPrev()">⏮ Previous</button>
+          <button class="btn-learn-ctrl" onclick="learnNext()">Next ⏭</button>
+          <button id="btn-autoplay" class="btn-learn-ctrl" onclick="learnAutoplay()">▶ Autoplay</button>
+        </div>
+
+        <div id="learn-dots" class="learn-progress"></div>
+
+        <div class="learn-step-display">
+          <div id="learn-step-num" class="learn-step-num">Step 1 of 7</div>
+          <div id="learn-step-move" class="learn-step-move">-</div>
+          <div id="learn-step-annotation" class="learn-step-annotation">-</div>
+        </div>
+
+        <div class="theory-box">
+          <h4>📐 Theoretical Foundation</h4>
+          <p>Each peg is modeled as a <strong>LIFO Stack</strong>. Only the top element (peek) can be removed (pop) or added (push).</p>
+          <div class="formula">T(n) = 2T(n-1) + 1, T(1) = 1</div>
+          <p>Solving this recurrence gives the minimum moves formula:</p>
+          <div class="formula">S(n) = 2ⁿ - 1</div>
+          <p>For n=3: S(3) = 2³ - 1 = <strong>7 moves</strong> | For n=4: <strong>15 moves</strong> | For n=5: <strong>31 moves</strong></p>
+          <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--gray)">
+            Proof by induction: Base case S(1)=1 ✓. Inductive step: S(k+1) = 2·S(k)+1 = 2(2ᵏ-1)+1 = 2ᵏ⁺¹-1 ✓
+          </p>
+        </div>
+      </div>
+
+    </div><!-- end game-section -->
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- MOVE LOG -->
+      <div class="sidebar-card">
+        <h3>📋 Move History</h3>
+        <div id="move-log" class="move-log">
+          <div style="color:var(--gray);font-size:0.85rem;text-align:center;padding:1rem">
+            Click "Start Challenge" to begin
+          </div>
+        </div>
+      </div>
+
+      <!-- STACK VISUALIZER -->
+      <div class="sidebar-card">
+        <h3>🗂 Stack State (LIFO)</h3>
+        <div class="stack-viz">
+          <div class="stack-col">
+            <div class="stack-col-label">A</div>
+            <div id="stack-viz-A" class="stack-items"></div>
+          </div>
+          <div class="stack-col">
+            <div class="stack-col-label">B</div>
+            <div id="stack-viz-B" class="stack-items"></div>
+          </div>
+          <div class="stack-col">
+            <div class="stack-col-label">C</div>
+            <div id="stack-viz-C" class="stack-items"></div>
+          </div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--gray);margin-top:0.8rem;text-align:center">
+          Top of stack = top of display
+        </div>
+      </div>
+
+      <!-- HOW TO PLAY -->
+      <div class="sidebar-card">
+        <h3>🎮 How to Play</h3>
+        <div style="font-size:0.85rem;color:var(--gray);line-height:1.8">
+          <p>1. Click <strong style="color:var(--green)">Start Challenge</strong> to begin the 20-min timer</p>
+          <p>2. Click a <strong style="color:var(--accent)">source peg</strong> to select the top disk</p>
+          <p>3. Click a <strong style="color:var(--accent)">target peg</strong> to move the disk</p>
+          <p>4. Move all disks from <strong style="color:var(--accent2)">Peg A → Peg C</strong></p>
+          <p>5. Larger disks cannot go on smaller disks!</p>
+          <br>
+          <p style="color:var(--orange)">⚠ Timer runs continuously — even during hints &amp; learning mode!</p>
+        </div>
+      </div>
+
+      <!-- DISK LEGEND -->
+      <div class="sidebar-card">
+        <h3>🎨 Disk Legend</h3>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;align-items:center;gap:0.8rem">
+            <div style="width:40px;height:16px;background:var(--green);border-radius:8px"></div>
+            <span style="font-size:0.85rem">Disk 1 — Smallest</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.8rem">
+            <div style="width:55px;height:16px;background:var(--purple);border-radius:8px"></div>
+            <span style="font-size:0.85rem">Disk 2 — Middle</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.8rem">
+            <div style="width:70px;height:16px;background:var(--red);border-radius:8px"></div>
+            <span style="font-size:0.85rem">Disk 3 — Large</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.8rem">
+            <div style="width:70px;height:16px;background:var(--blue);border-radius:8px"></div>
+            <span style="font-size:0.85rem">Disk 4 — Larger</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.8rem">
+            <div style="width:70px;height:16px;background:var(--yellow);border-radius:8px"></div>
+            <span style="font-size:0.85rem">Disk 5 — Largest</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </div><!-- end main-container -->
+
+  <script src="js/game.js"></script>
+</body>
+</html>
